@@ -329,7 +329,7 @@ export function DashboardPage() {
               : "space-y-4"
           }
         >
-          {filteredContent.map((item) => (
+          {filteredContent.reverse().map((item) => (
             <ContentCard
               key={item._id}
               content={item}

@@ -27,10 +27,11 @@ const createTransporter = () => {
           pass: process.env.BREVO_SMTP_KEY,
         },
       };
-      if (process.env.NODE_ENV !== "production") {
-        console.log("✅ Email service configured with Brevo SMTP");
-      }
+      console.log("✅ Email service configured with Brevo SMTP (production)");
     } else {
+      console.error("❌ Production error: Missing email credentials");
+      console.error("BREVO_SMTP_KEY:", !!process.env.BREVO_SMTP_KEY);
+      console.error("EMAIL_FROM:", !!process.env.EMAIL_FROM);
       throw new Error(
         "Brevo SMTP credentials not found in production environment"
       );
@@ -75,7 +76,7 @@ export const sendPasswordResetEmail = async (
   const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
 
   const mailOptions = {
-    from: "system@venkat.codes",
+    from: process.env.EMAIL_FROM || "system@venkat.codes",
     to: email,
     subject: "Reset Your Second Brain Password",
     html: `
@@ -124,11 +125,16 @@ export const sendPasswordResetEmail = async (
 
   try {
     await transporter.sendMail(mailOptions);
-    if (process.env.NODE_ENV !== "production") {
-      console.log("Password reset email sent successfully");
-    }
+    console.log(`✅ Password reset email sent successfully to ${email}`);
   } catch (error) {
-    console.error("Error sending password reset email:", error);
+    console.error("❌ Error sending password reset email:", error);
+    if (error instanceof Error) {
+      console.error("Error details:", {
+        message: error.message,
+        code: (error as any).code,
+        command: (error as any).command,
+      });
+    }
     throw new Error("Failed to send password reset email");
   }
 };
@@ -137,7 +143,7 @@ export const sendWelcomeEmail = async (email: string, firstName?: string) => {
   const transporter = createTransporter();
 
   const mailOptions = {
-    from: "system@venkat.codes",
+    from: process.env.EMAIL_FROM || "system@venkat.codes",
     to: email,
     subject: "Welcome to Second Brain! 🧠",
     html: `
@@ -194,11 +200,16 @@ export const sendWelcomeEmail = async (email: string, firstName?: string) => {
 
   try {
     await transporter.sendMail(mailOptions);
-    if (process.env.NODE_ENV !== "production") {
-      console.log("Welcome email sent successfully");
-    }
+    console.log(`✅ Welcome email sent successfully to ${email}`);
   } catch (error) {
-    console.error("Error sending welcome email:", error);
+    console.error("❌ Error sending welcome email:", error);
+    if (error instanceof Error) {
+      console.error("Welcome email error details:", {
+        message: error.message,
+        code: (error as any).code,
+        command: (error as any).command,
+      });
+    }
     // Don't throw error for welcome email, it's not critical
   }
 };
