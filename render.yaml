@@ -14,9 +14,9 @@ services:
       - key: NODE_VERSION
         value: 20
       - key: CLIENT_URL
-        value: https://second-brain-six-rosy.vercel.app
+        value: https://2brain.venkatbuilds.tech
       - key: CORS_ORIGINS
-        value: https://second-brain-six-rosy.vercel.app
+        value: https://2brain.venkatbuilds.tech,https://second-brain-six-rosy.vercel.app
       # Set these in the Render dashboard (never commit values)
       - key: DB_URI
         sync: false
